@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "displayName": "Storage accounts should require secure transfer (HTTPS only)",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Audits or denies Storage Accounts that do not enforce HTTPS-only traffic. Maps to CIS Azure Foundations 3.1 and encryption-in-transit requirements.",
+    "metadata": { "category": "Storage", "version": "1.0.0" },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+          { "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly", "notEquals": true }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

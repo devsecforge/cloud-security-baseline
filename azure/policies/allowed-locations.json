@@ -1,0 +1,35 @@
+{
+  "properties": {
+    "displayName": "Allowed locations for resources (data residency)",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Restricts the regions where resources can be deployed, enforcing data-residency and reducing attack surface. Maps to governance/data-residency controls.",
+    "metadata": { "category": "General", "version": "1.0.0" },
+    "parameters": {
+      "listOfAllowedLocations": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed locations",
+          "strongType": "location",
+          "description": "The list of Azure regions where resources may be created."
+        },
+        "defaultValue": ["canadacentral", "canadaeast"]
+      },
+      "effect": {
+        "type": "String",
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "location", "notIn": "[parameters('listOfAllowedLocations')]" },
+          { "field": "location", "notEquals": "global" },
+          { "field": "type", "notEquals": "Microsoft.AzureActiveDirectory/b2cDirectories" }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}

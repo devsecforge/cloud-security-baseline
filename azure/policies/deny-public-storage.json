@@ -1,0 +1,26 @@
+{
+  "properties": {
+    "displayName": "Storage accounts should disallow public blob access",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Audits or denies Storage Accounts that allow anonymous public blob access. Maps to CIS Azure Foundations 3.x.",
+    "metadata": { "category": "Storage", "version": "1.0.0" },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": { "displayName": "Effect", "description": "Audit first, then Deny." },
+        "allowedValues": ["Audit", "Deny", "Disabled"],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+          { "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", "equals": true }
+        ]
+      },
+      "then": { "effect": "[parameters('effect')]" }
+    }
+  }
+}
